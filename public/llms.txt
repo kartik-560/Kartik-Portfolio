@@ -1,0 +1,31 @@
+# Kartik Kanzode
+
+Kartik Kanzode is an engineering student and freelance full-stack web developer based in India. He builds web applications, responsive user interfaces, and interactive 3D web experiences using Next.js, React, Three.js, Node.js, Tailwind CSS, and PostgreSQL / Supabase. He is available for freelance projects and software engineering internships.
+
+## Core Expertise
+
+- Next.js & React (App Router, SSR, frontend architecture)
+- Three.js & WebGL (React Three Fiber, custom GLSL shaders, interactive 3D scenes)
+- Node.js & Express (REST APIs, backend integration)
+- Tailwind CSS & Framer Motion / GSAP (responsive UI, scroll choreography)
+- PostgreSQL / Supabase (relational databases and backend services)
+
+## Featured Projects
+
+- **E-Commerce Platform** (Website): Built using Next.js, JavaScript, and Tailwind CSS with responsive UI and optimized performance. URL: https://home-town-frontend-blush.vercel.app/
+- **Travel Website** (Website): Modern React-based website for Better Backpacking India using React, Tailwind CSS, and JavaScript. URL: https://betterbackpackingindia.com/
+- **Hackathon Website** (Website): Event website built with Next.js, React, and Tailwind CSS featuring clean UI and state management.
+- **Weather Dashboard** (Dashboards): API-based weather application built with React, REST APIs, and Tailwind CSS.
+- **Landing Page** (Frontend): Conversion-focused responsive landing page built with Next.js, Tailwind CSS, and JavaScript. URL: https://example.com
+- **Restaurant Website** (Frontend): Mobile-first restaurant website built with React, Tailwind CSS, and JavaScript. URL: https://example.com
+
+## Pages & Contact
+
+- Home: /
+- About: /about
+- Projects: /projects
+- Contact: /contact
+- Email: kartikkanzode@gmail.com
+- Phone: +91 9356851845
+- GitHub: https://github.com/kartik-560
+- LinkedIn: https://www.linkedin.com/in/kartik-kanzode

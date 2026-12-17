@@ -3,163 +3,200 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Menu, X, Code2 } from 'lucide-react';
+import { Menu, X, ArrowUpRight } from 'lucide-react';
 
-const Navbar = () => {
+const NAV_ITEMS = [
+  { href: '#about', label: 'ABOUT', id: 'about' },
+  { href: '#projects', label: 'PROJECTS', id: 'projects' },
+  { href: '#contact', label: 'CONTACT', id: 'contact' },
+];
+
+export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-  const [active, setActive] = useState('home'); 
+  const [activeSection, setActiveSection] = useState('home');
+  const [isDarkStudio, setIsDarkStudio] = useState(false);
 
   useEffect(() => {
     const handleScroll = () => {
-      // 1. CHANGED: Trigger the solid background much sooner (10px instead of 50px)
-      setScrolled(window.scrollY > 10);
+      const aboutEl = document.getElementById('about');
+      const projectsEl = document.getElementById('projects');
+      const contactEl = document.getElementById('contact');
 
-      const sections = ['home', 'about', 'projects', 'contact'];
-      for (let sec of sections) {
-        const el = document.getElementById(sec);
-        if (el) {
-          const rect = el.getBoundingClientRect();
-          if (rect.top <= 150 && rect.bottom >= 150) {
-            setActive(sec);
-          }
-        }
+      const viewportMid = window.innerHeight * 0.45;
+
+      // Determine if we are inside the Matte Obsidian Studio (Act 2 & 3)
+      if (aboutEl) {
+        const aboutRect = aboutEl.getBoundingClientRect();
+        const projectsRect = projectsEl?.getBoundingClientRect();
+        const inDarkStudio =
+          aboutRect.top <= viewportMid &&
+          (!projectsRect || projectsRect.top > viewportMid);
+        setIsDarkStudio(inDarkStudio);
+      }
+
+      // Active section tracking
+      if (contactEl && contactEl.getBoundingClientRect().top <= viewportMid) {
+        setActiveSection('contact');
+      } else if (projectsEl && projectsEl.getBoundingClientRect().top <= viewportMid) {
+        setActiveSection('projects');
+      } else if (aboutEl && aboutEl.getBoundingClientRect().top <= viewportMid) {
+        setActiveSection('about');
+      } else {
+        setActiveSection('home');
       }
     };
 
-    window.addEventListener('scroll', handleScroll);
+    window.addEventListener('scroll', handleScroll, { passive: true });
     handleScroll();
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  const navItems = [
-    { href: '#home', label: 'Home', id: 'home' },
-    { href: '#about', label: 'About', id: 'about' },
-    { href: '#projects', label: 'Projects', id: 'projects' },
-    { href: '#contact', label: 'Contact', id: 'contact' },
-  ];
+  const handleNavClick = (e, href, id) => {
+    if (href.startsWith('#')) {
+      e.preventDefault();
+      setIsOpen(false);
+      setActiveSection(id);
+      const target = document.getElementById(id);
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+  };
 
   return (
-    <motion.nav
-      initial={{ y: -100 }}
-      animate={{ y: 0 }}
-      transition={{ duration: 0.5, type: "spring", bounce: 0.2 }}
-      // 2. CHANGED: Added a slight background and blur to the non-scrolled state
-      className={`fixed top-0 w-full z-50 transition-all duration-300 ${
-        scrolled
-          ? 'bg-slate-950/90 backdrop-blur-md border-b border-slate-800 py-3 shadow-lg'
-          : 'bg-slate-950/40 backdrop-blur-sm border-b border-transparent py-5' 
-      }`}
-    >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between">
-            
-          {/* Interactive Logo */}
-          <Link href="#home" onClick={() => setActive('home')} className="flex items-center space-x-3 group z-50">
-            <div className="w-10 h-10 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center group-hover:border-cyan-500/50 group-hover:bg-slate-950 transition-all duration-300 shadow-sm group-hover:shadow-[0_0_15px_rgba(34,211,238,0.2)]">
-              <Code2 className="w-5 h-5 text-cyan-400 group-hover:scale-110 transition-transform duration-300" />
-            </div>
-            <span className="font-bold text-xl text-white tracking-tight group-hover:text-cyan-400 transition-colors duration-300">
-              Kartik.
-            </span>
+    <header className="fixed top-0 left-0 right-0 z-50 pointer-events-none px-4 sm:px-8 pt-4 sm:pt-6">
+      <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
+        {/* Left: Minimalist Wordmark */}
+        <Link
+          href="#home"
+          onClick={(e) => handleNavClick(e, '#home', 'home')}
+          className={`pointer-events-auto inline-flex items-center gap-2.5 px-3.5 py-2 rounded-full border transition-all duration-500 ${
+            isDarkStudio
+              ? 'bg-[#141417]/85 border-[#FAF6F0]/15 text-[#FAF6F0] backdrop-blur-md'
+              : 'bg-[#FAF6F0]/85 border-[#E2DAD0] text-[#1C1917] backdrop-blur-md'
+          }`}
+        >
+          <span className="w-2 h-2 rounded-full bg-[#FF8A00]" />
+          <span className="font-display font-bold text-sm sm:text-base tracking-tight">
+            Kartik.
+          </span>
+        </Link>
+
+        {/* Center: Floating Pill Navbar (Desktop) */}
+        <nav
+          aria-label="Primary Navigation"
+          className={`pointer-events-auto hidden md:flex items-center gap-1 p-1.5 rounded-full border transition-all duration-500 shadow-sm ${
+            isDarkStudio
+              ? 'bg-[#141417]/85 border-[#FAF6F0]/15 text-[#FAF6F0] backdrop-blur-md shadow-[0_8px_30px_rgba(0,0,0,0.45)]'
+              : 'bg-[#F2ECE2]/90 border-[#DFD6C9] text-[#1C1917] backdrop-blur-md shadow-[0_8px_24px_rgba(28,25,23,0.06)]'
+          }`}
+        >
+          {NAV_ITEMS.map((item) => {
+            const isActive = activeSection === item.id;
+            return (
+              <Link
+                key={item.id}
+                href={item.href}
+                onClick={(e) => handleNavClick(e, item.href, item.id)}
+                className={`relative px-4 py-1.5 rounded-full font-mono text-xs font-semibold tracking-wider transition-colors duration-300 ${
+                  isActive
+                    ? isDarkStudio
+                      ? 'text-[#111113]'
+                      : 'text-[#FAF6F0]'
+                    : isDarkStudio
+                    ? 'text-[#FAF6F0]/70 hover:text-[#FAF6F0]'
+                    : 'text-[#57534E] hover:text-[#1C1917]'
+                }`}
+              >
+                {isActive && (
+                  <motion.span
+                    layoutId="nav-active-pill"
+                    transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+                    className={`absolute inset-0 rounded-full -z-10 ${
+                      isDarkStudio ? 'bg-[#FF8A00]' : 'bg-[#1C1917]'
+                    }`}
+                  />
+                )}
+                {item.label}
+              </Link>
+            );
+          })}
+        </nav>
+
+        {/* Right: Signal Orange CTA + Mobile Menu Toggle */}
+        <div className="pointer-events-auto flex items-center gap-2.5">
+          <Link
+            href="#contact"
+            onClick={(e) => handleNavClick(e, '#contact', 'contact')}
+            className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#FF8A00] hover:bg-[#E67A00] text-[#1C1917] font-mono text-xs font-bold tracking-wider transition-all duration-200 shadow-sm hover:shadow-md active:scale-[0.98]"
+          >
+            <span>GET IN TOUCH</span>
+            <ArrowUpRight className="w-3.5 h-3.5" />
           </Link>
 
-          {/* Desktop Navigation */}
-          <div className="hidden md:flex items-center space-x-2 bg-slate-900/50 backdrop-blur-sm border border-slate-800 rounded-full px-2 py-1.5">
-            {navItems.map((item) => {
-              const isActive = active === item.id;
-              
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  onClick={() => setActive(item.id)}
-                  className={`relative px-5 py-2 text-sm font-medium transition-colors duration-300 rounded-full ${
-                    isActive ? 'text-slate-950' : 'text-slate-400 hover:text-slate-200'
-                  }`}
-                >
-                  <span className="relative z-10">{item.label}</span>
-                  
-                  {/* Framer Motion background pill indicator */}
-                  {isActive && (
-                    <motion.div
-                      layoutId="active-nav-pill"
-                      className="absolute inset-0 bg-cyan-400 rounded-full shadow-[0_0_10px_rgba(34,211,238,0.4)]"
-                      transition={{ type: "spring", stiffness: 300, damping: 30 }}
-                    />
-                  )}
-                </Link>
-              );
-            })}
-          </div>
-
-          {/* Hire Me Button (Desktop) */}
-          <div className="hidden md:block">
-             <Link 
-                href="#contact"
-                className="px-5 py-2.5 text-sm font-semibold text-cyan-400 border border-cyan-500/30 rounded-lg hover:bg-cyan-500/10 hover:border-cyan-500 transition-all duration-300"
-             >
-                Hire Me
-             </Link>
-          </div>
-
-          {/* Mobile menu button */}
-          <div className="md:hidden flex items-center">
-            <button
-              onClick={() => setIsOpen(!isOpen)}
-              className="p-2 rounded-lg bg-slate-900 border border-slate-800 text-slate-300 hover:text-cyan-400 hover:border-cyan-500/50 transition-all"
-              aria-label="Toggle menu"
-            >
-              {isOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() => setIsOpen((prev) => !prev)}
+            aria-label="Toggle Menu"
+            className={`md:hidden p-2.5 rounded-full border transition-colors duration-300 ${
+              isDarkStudio
+                ? 'bg-[#141417]/85 border-[#FAF6F0]/15 text-[#FAF6F0]'
+                : 'bg-[#F2ECE2]/90 border-[#DFD6C9] text-[#1C1917]'
+            }`}
+          >
+            {isOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+          </button>
         </div>
       </div>
 
-      {/* Mobile Navigation */}
+      {/* Mobile Dropdown */}
       <AnimatePresence>
         {isOpen && (
           <motion.div
-            initial={{ opacity: 0, y: -20, height: 0 }}
-            animate={{ opacity: 1, y: 0, height: 'auto' }}
-            exit={{ opacity: 0, y: -20, height: 0 }}
-            transition={{ duration: 0.3, ease: "easeInOut" }}
-            className="md:hidden absolute top-full left-0 w-full bg-slate-950 border-b border-slate-800 shadow-2xl overflow-hidden"
+            initial={{ opacity: 0, y: -12, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -12, scale: 0.98 }}
+            transition={{ duration: 0.2 }}
+            className={`pointer-events-auto md:hidden mt-3 mx-auto max-w-sm rounded-2xl border p-4 shadow-xl backdrop-blur-md ${
+              isDarkStudio
+                ? 'bg-[#141417]/95 border-[#FAF6F0]/15 text-[#FAF6F0]'
+                : 'bg-[#FAF6F0]/95 border-[#DFD6C9] text-[#1C1917]'
+            }`}
           >
-            <div className="px-4 py-6 space-y-3 bg-slate-900/50 backdrop-blur-md">
-              {navItems.map((item, index) => {
-                const isActive = active === item.id;
-                
+            <div className="flex flex-col gap-1.5">
+              {NAV_ITEMS.map((item) => {
+                const isActive = activeSection === item.id;
                 return (
-                  <motion.div
-                    key={item.href}
-                    initial={{ opacity: 0, x: -20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: index * 0.1 }}
+                  <Link
+                    key={item.id}
+                    href={item.href}
+                    onClick={(e) => handleNavClick(e, item.href, item.id)}
+                    className={`px-4 py-2.5 rounded-xl font-mono text-xs font-semibold tracking-wider transition-colors ${
+                      isActive
+                        ? isDarkStudio
+                          ? 'bg-[#FF8A00] text-[#111113]'
+                          : 'bg-[#1C1917] text-[#FAF6F0]'
+                        : isDarkStudio
+                        ? 'text-[#FAF6F0]/75 hover:bg-white/10'
+                        : 'text-[#57534E] hover:bg-[#EFE9DF]'
+                    }`}
                   >
-                    <Link
-                      href={item.href}
-                      onClick={() => {
-                        setActive(item.id);
-                        setIsOpen(false);
-                      }}
-                      className={`block px-4 py-3 text-base font-medium rounded-xl transition-all duration-300 ${
-                        isActive
-                          ? 'text-slate-950 bg-cyan-400 shadow-[0_0_15px_rgba(34,211,238,0.3)]'
-                          : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800'
-                      }`}
-                    >
-                      {item.label}
-                    </Link>
-                  </motion.div>
+                    {item.label}
+                  </Link>
                 );
               })}
+              <Link
+                href="#contact"
+                onClick={(e) => handleNavClick(e, '#contact', 'contact')}
+                className="mt-2 flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#FF8A00] hover:bg-[#E67A00] text-[#1C1917] font-mono text-xs font-bold tracking-wider"
+              >
+                <span>GET IN TOUCH</span>
+                <ArrowUpRight className="w-3.5 h-3.5" />
+              </Link>
             </div>
           </motion.div>
         )}
       </AnimatePresence>
-    </motion.nav>
+    </header>
   );
-};
-
-export default Navbar;
+}

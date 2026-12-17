@@ -1,238 +1,179 @@
 'use client';
 
-import React, { useRef, useState } from 'react';
-import { Globe, Smartphone, Database, Zap, Heart } from 'lucide-react';
-import { motion, useScroll, useTransform, useMotionValue, useSpring } from 'framer-motion';
+import React from 'react';
 
-// Custom component for the mouse-tracking spotlight effect on skills
-const SkillCard = ({ skill, index }) => {
-    const divRef = useRef(null);
-    const [isFocused, setIsFocused] = useState(false);
-    const [position, setPosition] = useState({ x: 0, y: 0 });
-    const [opacity, setOpacity] = useState(0);
+const SKILLS = [
+  'Next.js & React',
+  'Three.js & WebGL',
+  'Node.js & Express',
+  'Tailwind & Motion',
+  'PostgreSQL / Supabase',
+];
 
-    const handleMouseMove = (e) => {
-        if (!divRef.current || isFocused) return;
-        const rect = divRef.current.getBoundingClientRect();
-        setPosition({ x: e.clientX - rect.left, y: e.clientY - rect.top });
-    };
+export default function About({ scanPercent = 0, hudOpacity = 1 }) {
+  const showIdentity = scanPercent >= 35;
+  const showBio = scanPercent >= 65;
+  const showSkills = scanPercent >= 85;
 
-    return (
-        <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-50px" }}
-            transition={{ delay: index * 0.1, duration: 0.5 }}
-            ref={divRef}
-            onMouseMove={handleMouseMove}
-            onMouseEnter={() => setOpacity(1)}
-            onMouseLeave={() => setOpacity(0)}
-            className="relative overflow-hidden rounded-xl bg-slate-900/40 border border-slate-800 p-6 transition-colors duration-300 group"
-        >
-            {/* Spotlight Gradient */}
-            <div
-                className="pointer-events-none absolute -inset-px opacity-0 transition duration-300"
-                style={{
-                    opacity,
-                    background: `radial-gradient(400px circle at ${position.x}px ${position.y}px, rgba(34, 211, 238, 0.15), transparent 40%)`,
-                }}
-            />
-            
-            {/* Card Content */}
-            <div className="relative z-10">
-                <div className="w-12 h-12 rounded-lg flex items-center justify-center bg-slate-950 border border-slate-800 mb-5 group-hover:border-cyan-500/50 group-hover:bg-slate-900 transition-all duration-300 shadow-lg">
-                    <skill.icon className="w-6 h-6 text-cyan-400 group-hover:scale-110 transition-transform duration-300" />
-                </div>
+  const formattedCounter = String(Math.min(100, Math.max(0, Math.round(scanPercent)))).padStart(
+    3,
+    '0'
+  );
 
-                <h3 className="text-lg font-semibold mb-3 text-slate-200 group-hover:text-white transition-colors">
-                    {skill.category}
-                </h3>
+  return (
+    <section
+      id="about"
+      className="relative z-20 min-h-screen h-auto lg:min-h-screen w-full bg-transparent text-[#FAF6F0] flex flex-col justify-between pt-20 pb-14 lg:pt-24 lg:pb-8 px-4 sm:px-8 pointer-events-none"
+    >
+      {/* Mobile/Tablet (< 1024px): Dedicated Unobstructed Avatar Showcase Window */}
+      <div className="lg:hidden h-[340px] sm:h-[380px] w-full pointer-events-none" />
 
-                <div className="flex flex-wrap gap-2">
-                    {skill.technologies.map((tech) => (
-                        <span
-                            key={tech}
-                            className="px-2.5 py-1 text-xs font-medium bg-slate-950/80 text-slate-400 rounded border border-slate-800 group-hover:border-slate-700 group-hover:text-slate-300 transition-colors"
-                        >
-                            {tech}
-                        </span>
-                    ))}
-                </div>
+      {/* Spatial HUD Grid (Mobile: stacked below avatar | Desktop: Left / Center 3D Stage / Right) */}
+      <div
+        className="relative z-20 max-w-7xl w-full mx-auto lg:my-auto py-2 grid grid-cols-1 lg:grid-cols-12 gap-4 items-center transition-opacity duration-200"
+        style={{ opacity: hudOpacity }}
+      >
+        {/* Left Column: Identity (35%) + Bio (65%) */}
+        <div className="lg:col-span-4 flex flex-col gap-4">
+          {/* Left-Top HUD Card (35% scan on desktop, always visible on mobile) */}
+          <div
+            className={`relative pointer-events-auto transition-all duration-500 ease-out opacity-100 translate-y-0 ${
+              showIdentity
+                ? 'lg:opacity-100 lg:translate-y-0'
+                : 'lg:opacity-0 lg:translate-y-4 lg:pointer-events-none'
+            }`}
+          >
+            <div className="p-4 sm:p-5 rounded-xl bg-[#141210]/90 lg:bg-[#141210]/80 backdrop-blur-md border border-[#FAF6F0]/12">
+              <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#FAF6F0] tracking-tight">
+                Kartik Kanzode
+              </h2>
+              <p className="font-mono text-xs sm:text-sm text-[#FF8A00] mt-1">
+                Full-Stack Developer
+              </p>
             </div>
-        </motion.div>
-    );
-};
 
-// Custom component for the 3D tilt effect on the intro card
-const TiltIntroCard = () => {
-    const ref = useRef(null);
-    const x = useMotionValue(0);
-    const y = useMotionValue(0);
-
-    // Smooth springs for the 3D rotation
-    const mouseXSpring = useSpring(x, { stiffness: 150, damping: 20 });
-    const mouseYSpring = useSpring(y, { stiffness: 150, damping: 20 });
-
-    const rotateX = useTransform(mouseYSpring, [-0.5, 0.5], ["5deg", "-5deg"]);
-    const rotateY = useTransform(mouseXSpring, [-0.5, 0.5], ["-5deg", "5deg"]);
-
-    const handleMouseMove = (e) => {
-        if (!ref.current) return;
-        const rect = ref.current.getBoundingClientRect();
-        const width = rect.width;
-        const height = rect.height;
-        const mouseX = e.clientX - rect.left;
-        const mouseY = e.clientY - rect.top;
-        const xPct = mouseX / width - 0.5;
-        const yPct = mouseY / height - 0.5;
-        x.set(xPct);
-        y.set(yPct);
-    };
-
-    const handleMouseLeave = () => {
-        x.set(0);
-        y.set(0);
-    };
-
-    return (
-        <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-50px" }}
-            transition={{ duration: 0.7, type: "spring", bounce: 0.3 }}
-            className="mb-20 md:mb-32 max-w-5xl mx-auto perspective-[2000px]"
-        >
-            <motion.div
-                ref={ref}
-                onMouseMove={handleMouseMove}
-                onMouseLeave={handleMouseLeave}
-                style={{ rotateX, rotateY, transformStyle: "preserve-3d" }}
-                className="bg-slate-900/60 backdrop-blur-md rounded-2xl p-8 md:p-12 border border-slate-800 shadow-2xl relative"
+            {/* SVG Leader Line pointing to Center Avatar (Desktop only) */}
+            <svg
+              className="hidden lg:block absolute top-1/2 -right-20 w-20 h-10 -translate-y-1/2 pointer-events-none overflow-visible"
+              viewBox="0 0 80 40"
+              fill="none"
             >
-                {/* Floating inner content to enhance 3D effect */}
-                <div style={{ transform: "translateZ(40px)" }} className="flex flex-col md:flex-row md:items-start gap-8 lg:gap-12 relative z-10">
-                    
-                    {/* Interactive Avatar */}
-                    <div className="flex justify-center md:block flex-shrink-0">
-                        <motion.div 
-                            whileHover={{ scale: 1.05 }}
-                            className="w-20 h-20 md:w-24 md:h-24 rounded-2xl bg-slate-950 border border-slate-800 flex items-center justify-center shadow-[0_0_30px_rgba(34,211,238,0.1)] group cursor-pointer"
-                        >
-                            <Heart className="w-10 h-10 text-cyan-400 group-hover:fill-cyan-400/20 transition-all duration-300" />
-                        </motion.div>
-                    </div>
+              <path
+                d="M 0 20 L 42 20 L 74 34"
+                stroke="#FAF6F0"
+                strokeOpacity="0.28"
+                strokeWidth="1.25"
+              />
+              <circle cx="74" cy="34" r="3.5" fill="#FF8A00" />
+              <circle cx="74" cy="34" r="7" fill="#FF8A00" fillOpacity="0.24" />
+            </svg>
+          </div>
 
-                    {/* Text Content */}
-                    <div className="flex-1 space-y-5 text-slate-300 text-base md:text-lg leading-relaxed text-center md:text-left">
-                        <h2 className="text-2xl md:text-3xl font-semibold text-white">
-                            Engineering Student & Freelance Developer
-                        </h2>
-
-                        <p>
-                            I&apos;m an engineering student with <span className="text-cyan-400 font-medium">1.2 year of hands-on experience</span> in web development, building modern, responsive web applications using Next.js, React, and Tailwind CSS.
-                        </p>
-
-                        <p>
-                            Currently available for freelance projects, I focus on landing pages, Next.js apps, and UI improvements. I write clean, maintainable code and follow modern best practices to deliver exceptional digital experiences.
-                        </p>
-
-                        <p>
-                            Outside of coding, I explore new technologies, work on personal projects, and collaborate with developers and businesses to bring ideas to life.
-                        </p>
-                    </div>
-                </div>
-            </motion.div>
-        </motion.div>
-    );
-};
-
-export default function About() {
-    const skills = [
-        {
-            category: "Frontend",
-            icon: Globe,
-            technologies: ["JavaScript", "React", "Next.js", "Tailwind CSS"]
-        },
-        {
-            category: "Backend",
-            icon: Database,
-            technologies: ["APIs", "REST APIs", "Node.js", "Express"]
-        },
-        {
-            category: "Tools",
-            icon: Zap,
-            technologies: ["Git", "GitHub", "Vercel", "Figma"]
-        },
-        {
-            category: "Services",
-            icon: Smartphone,
-            technologies: ["Next.js Dev", "Landing Pages", "UI Fixes", "Performance"]
-        }
-    ];
-
-    return (
-        <section id="about" className="relative py-14 md:py-24 md:mt-10 overflow-hidden bg-slate-950 text-slate-200">
-            
-            {/* Subtle Interactive Background Grid */}
-            <div className="absolute inset-0 z-0 opacity-20 pointer-events-none" 
-                 style={{ 
-                     backgroundImage: 'radial-gradient(circle at center, #22d3ee 1px, transparent 1px)',
-                     backgroundSize: '40px 40px' 
-                 }} 
-            />
-            <div className="absolute inset-0 z-0 bg-slate-950/80 pointer-events-none" />
-
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-
-                {/* Minimalist Animated Header */}
-                <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, margin: "-100px" }}
-                    transition={{ duration: 0.6, ease: "easeOut" }}
-                    className="text-center mb-16 md:mb-24"
-                >
-                    <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold mb-6 tracking-tight text-white">
-                        About <span className="text-cyan-400">Me</span>
-                    </h1>
-                    
-                    <motion.div 
-                        initial={{ width: 0 }}
-                        whileInView={{ width: "80px" }}
-                        viewport={{ once: true }}
-                        transition={{ duration: 0.8, delay: 0.3 }}
-                        className="h-1 bg-cyan-500/50 mx-auto rounded-full" 
-                    />
-                </motion.div>
-
-                {/* Main Intro Card with 3D Tilt */}
-                <TiltIntroCard />
-
-                {/* Skills Section with Mouse-tracking Spotlight */}
-                <div>
-                    <motion.div
-                        initial={{ opacity: 0, y: 20 }}
-                        whileInView={{ opacity: 1, y: 0 }}
-                        viewport={{ once: true }}
-                        transition={{ duration: 0.6 }}
-                        className="text-center mb-10 md:mb-12"
-                    >
-                        <h2 className="text-2xl md:text-4xl font-bold mb-4 text-white">
-                            Skills & Technologies
-                        </h2>
-                        <p className="text-slate-400 text-sm md:text-base max-w-2xl mx-auto">
-                            The arsenal of tools and technologies I use to build scalable, modern, and performant web applications.
-                        </p>
-                    </motion.div>
-
-                    <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5 md:gap-6 max-w-6xl mx-auto">
-                        {skills.map((skill, index) => (
-                            <SkillCard key={skill.category} skill={skill} index={index} />
-                        ))}
-                    </div>
-                </div>
-
+          {/* Left-Bottom HUD Card (65% scan on desktop, always visible on mobile) */}
+          <div
+            className={`relative pointer-events-auto transition-all duration-500 ease-out opacity-100 translate-y-0 ${
+              showBio
+                ? 'lg:opacity-100 lg:translate-y-0'
+                : 'lg:opacity-0 lg:translate-y-4 lg:pointer-events-none'
+            }`}
+          >
+            <div className="p-4 sm:p-5 rounded-xl bg-[#141210]/90 lg:bg-[#141210]/80 backdrop-blur-md border border-[#FAF6F0]/12">
+              <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#FF8A00] mb-1.5">
+                About
+              </p>
+              <p className="text-sm sm:text-base text-[#FAF6F0]/85 leading-relaxed">
+                Engineering student &amp; freelance web developer crafting fast, tactile interfaces
+                with Next.js, React, and real-time 3D web graphics.
+              </p>
             </div>
-        </section>
-    );
+
+            {/* SVG Leader Line pointing to Center Avatar (Desktop only) */}
+            <svg
+              className="hidden lg:block absolute top-1/2 -right-20 w-20 h-10 -translate-y-1/2 pointer-events-none overflow-visible"
+              viewBox="0 0 80 40"
+              fill="none"
+            >
+              <path
+                d="M 0 20 L 42 20 L 74 6"
+                stroke="#FAF6F0"
+                strokeOpacity="0.28"
+                strokeWidth="1.25"
+              />
+              <circle cx="74" cy="6" r="3.5" fill="#FF8A00" />
+              <circle cx="74" cy="6" r="7" fill="#FF8A00" fillOpacity="0.24" />
+            </svg>
+          </div>
+        </div>
+
+        {/* Center Spacer for Fixed 3D Avatar + Floor Riser (Desktop only) */}
+        <div className="hidden lg:flex lg:col-span-4 min-h-[300px] items-end justify-center pointer-events-none" />
+
+        {/* Right Column: Skills HUD Card (85% scan on desktop, always visible on mobile) */}
+        <div className="lg:col-span-4">
+          <div
+            className={`relative pointer-events-auto transition-all duration-500 ease-out opacity-100 translate-y-0 ${
+              showSkills
+                ? 'lg:opacity-100 lg:translate-y-0'
+                : 'lg:opacity-0 lg:translate-y-4 lg:pointer-events-none'
+            }`}
+          >
+            {/* SVG Leader Line pointing from Center Avatar to Right Card (Desktop only) */}
+            <svg
+              className="hidden lg:block absolute top-1/2 -left-20 w-20 h-10 -translate-y-1/2 pointer-events-none overflow-visible"
+              viewBox="0 0 80 40"
+              fill="none"
+            >
+              <path
+                d="M 80 20 L 38 20 L 6 12"
+                stroke="#FAF6F0"
+                strokeOpacity="0.28"
+                strokeWidth="1.25"
+              />
+              <circle cx="6" cy="12" r="3.5" fill="#FF8A00" />
+              <circle cx="6" cy="12" r="7" fill="#FF8A00" fillOpacity="0.24" />
+            </svg>
+
+            <div className="p-4 sm:p-5 rounded-xl bg-[#141210]/90 lg:bg-[#141210]/80 backdrop-blur-md border border-[#FAF6F0]/12">
+              <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#FF8A00] mb-0.5">
+                Capabilities
+              </p>
+              <h3 className="font-display text-lg font-bold text-[#FAF6F0] mb-3">
+                Core Stack
+              </h3>
+
+              <ul className="flex flex-col gap-2">
+                {SKILLS.map((skill, idx) => (
+                  <li
+                    key={skill}
+                    className="flex items-center justify-between px-3 py-2 rounded-lg border border-[#FAF6F0]/10 bg-[#0D0D0F]/65 font-mono text-xs sm:text-sm text-[#FAF6F0]/90"
+                  >
+                    <span>{skill}</span>
+                    <span className="text-[10px] text-[#FF8A00]">0{idx + 1}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Bottom Floor Riser Live Counter (000 - 100, Desktop pinned indicator) */}
+      <div
+        className="relative z-20 max-w-7xl w-full mx-auto hidden lg:flex flex-col items-center justify-center gap-1.5 pointer-events-none transition-opacity duration-200"
+        style={{ opacity: hudOpacity }}
+      >
+        <div className="px-4 py-1 rounded-full backdrop-blur-md flex items-center gap-3 bg-[#141210]/80 border border-[#FAF6F0]/12">
+          <span className="font-mono text-sm font-semibold text-[#FAF6F0]/60 tabular-nums tracking-widest">
+            {formattedCounter}
+          </span>
+        </div>
+        <div className="w-40 h-0.5 rounded-full bg-[#FAF6F0]/10 overflow-hidden">
+          <div
+            className="h-full bg-[#FF8A00] transition-all duration-100"
+            style={{ width: `${Math.min(100, Math.max(0, scanPercent))}%` }}
+          />
+        </div>
+      </div>
+    </section>
+  );
 }
