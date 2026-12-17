@@ -71,16 +71,27 @@ export default function ScrollOrchestrator({ heroContent, children }) {
       }
 
       if (projectsTriggerRef.current) {
+        // Keep 3D studio visible in upper viewport until #projects covers the top
         ScrollTrigger.create({
           trigger: projectsTriggerRef.current,
-          start: 'top 95%',
-          end: 'top 40%',
+          start: 'top 20%',
+          end: 'top top',
           scrub: true,
           onUpdate: (self) => {
             scrollStateRef.current.exitProgress = self.progress;
             setCanvasOpacity(1 - self.progress);
-            setHudOpacity(Math.max(0, 1 - self.progress * 1.8));
             setIsOffscreen(self.progress >= 0.95);
+          },
+        });
+
+        // Fade HUD cards gently just before #projects overlaps them
+        ScrollTrigger.create({
+          trigger: projectsTriggerRef.current,
+          start: 'top 65%',
+          end: 'top 20%',
+          scrub: true,
+          onUpdate: (self) => {
+            setHudOpacity(1 - self.progress);
           },
         });
       }

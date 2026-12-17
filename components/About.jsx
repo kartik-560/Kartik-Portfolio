@@ -11,9 +11,9 @@ const SKILLS = [
 ];
 
 export default function About({ scanPercent = 0, hudOpacity = 1 }) {
-  const showIdentity = scanPercent >= 35;
-  const showBio = scanPercent >= 65;
-  const showSkills = scanPercent >= 85;
+  const showIdentity = true;
+  const showBio = scanPercent >= 20;
+  const showSkills = scanPercent >= 45;
 
   const formattedCounter = String(Math.min(100, Math.max(0, Math.round(scanPercent)))).padStart(
     3,
@@ -35,12 +35,12 @@ export default function About({ scanPercent = 0, hudOpacity = 1 }) {
       >
         {/* Left Column: Identity (35%) + Bio (65%) */}
         <div className="lg:col-span-4 flex flex-col gap-4">
-          {/* Left-Top HUD Card (35% scan on desktop, always visible on mobile) */}
+          {/* Left-Top HUD Card (Visible immediately on entry) */}
           <div
             className={`relative pointer-events-auto transition-all duration-500 ease-out opacity-100 translate-y-0 ${
               showIdentity
                 ? 'lg:opacity-100 lg:translate-y-0'
-                : 'lg:opacity-0 lg:translate-y-4 lg:pointer-events-none'
+                : 'lg:opacity-35 lg:translate-y-2'
             }`}
           >
             <div className="p-4 sm:p-5 rounded-xl bg-[#141210]/90 lg:bg-[#141210]/80 backdrop-blur-md border border-[#FAF6F0]/12">
@@ -69,12 +69,12 @@ export default function About({ scanPercent = 0, hudOpacity = 1 }) {
             </svg>
           </div>
 
-          {/* Left-Bottom HUD Card (65% scan on desktop, always visible on mobile) */}
+          {/* Left-Bottom HUD Card (20% scan on desktop, subtle preview before) */}
           <div
             className={`relative pointer-events-auto transition-all duration-500 ease-out opacity-100 translate-y-0 ${
               showBio
                 ? 'lg:opacity-100 lg:translate-y-0'
-                : 'lg:opacity-0 lg:translate-y-4 lg:pointer-events-none'
+                : 'lg:opacity-35 lg:translate-y-2'
             }`}
           >
             <div className="p-4 sm:p-5 rounded-xl bg-[#141210]/90 lg:bg-[#141210]/80 backdrop-blur-md border border-[#FAF6F0]/12">
@@ -108,13 +108,13 @@ export default function About({ scanPercent = 0, hudOpacity = 1 }) {
         {/* Center Spacer for Fixed 3D Avatar + Floor Riser (Desktop only) */}
         <div className="hidden lg:flex lg:col-span-4 min-h-[300px] items-end justify-center pointer-events-none" />
 
-        {/* Right Column: Skills HUD Card (85% scan on desktop, always visible on mobile) */}
+        {/* Right Column: Skills HUD Card (45% scan on desktop, subtle preview before) */}
         <div className="lg:col-span-4">
           <div
             className={`relative pointer-events-auto transition-all duration-500 ease-out opacity-100 translate-y-0 ${
               showSkills
                 ? 'lg:opacity-100 lg:translate-y-0'
-                : 'lg:opacity-0 lg:translate-y-4 lg:pointer-events-none'
+                : 'lg:opacity-35 lg:translate-y-2'
             }`}
           >
             {/* SVG Leader Line pointing from Center Avatar to Right Card (Desktop only) */}
