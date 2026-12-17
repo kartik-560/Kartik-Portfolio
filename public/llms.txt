@@ -18,6 +18,7 @@ Kartik Kanzode is an engineering student and freelance full-stack web developer 
 - **Weather Dashboard** (Dashboards): API-based weather application built with React, REST APIs, and Tailwind CSS.
 - **Landing Page** (Frontend): Conversion-focused responsive landing page built with Next.js, Tailwind CSS, and JavaScript. URL: https://example.com
 - **Restaurant Website** (Frontend): Mobile-first restaurant website built with React, Tailwind CSS, and JavaScript. URL: https://example.com
+- **Photography Website** (Website): Responsive photography showcase website built with Next.js, React, and Tailwind CSS. URL: https://photo-website-liard.vercel.app/
 
 ## Pages & Contact
 
