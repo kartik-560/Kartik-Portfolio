@@ -226,6 +226,7 @@ function ChoreographedStage({ scrollStateRef, shadowSize }) {
   const wallBounceRef = useRef();
   const contactShadowRef = useRef();
   const mouseRef = useRef({ x: 0, y: 0 });
+  const [roomActive, setRoomActive] = useState(false);
 
   // Zero per-frame allocations: pre-allocated scratch vectors
   const act1Pos = useMemo(() => new THREE.Vector3(), []);
@@ -265,6 +266,10 @@ function ChoreographedStage({ scrollStateRef, shadowSize }) {
     sharedUniforms.uTime.value = t;
 
     const { detachProgress, scanProgress, exitProgress } = scrollStateRef.current;
+
+    if (!roomActive && detachProgress > 0.02) {
+      setRoomActive(true);
+    }
 
     // 1. Update GLSL Scan Shader Uniforms
     sharedUniforms.uScanProgress.value = scanProgress;
@@ -431,13 +436,15 @@ function ChoreographedStage({ scrollStateRef, shadowSize }) {
         scrollStateRef={scrollStateRef}
       />
 
-      {/* 3-Wall Architectural Studio + Wood Floor + Roof Spotlight (Act 2 & Act 3) */}
-      <StudioRoom
-        roomRef={roomRef}
-        scanRingRef={scanRingRef}
-        scrollStateRef={scrollStateRef}
-        shadowSize={shadowSize}
-      />
+      {/* 3-Wall Architectural Studio + Wood Floor + Roof Spotlight (Lazy-mounted on scroll to Act 2) */}
+      {roomActive && (
+        <StudioRoom
+          roomRef={roomRef}
+          scanRingRef={scanRingRef}
+          scrollStateRef={scrollStateRef}
+          shadowSize={shadowSize}
+        />
+      )}
 
       {/* Soft Studio Contact Shadow (Act 1) */}
       <group ref={contactShadowRef}>
@@ -461,20 +468,20 @@ export default function Scene({ scrollStateRef, canvasOpacity = 1, isOffscreen =
 
   useEffect(() => {
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    setShadowSize(window.innerWidth < 1024 ? 1024 : 2048);
+    setShadowSize(window.innerWidth < 1024 ? 512 : 1024);
 
     if (prefersReduced) {
       setCanRender3D(false);
       return undefined;
     }
 
-    // Defer WebGL mount until after initial hydration / idle so Hero H1 paints immediately
+    // Defer WebGL mount until after initial hydration / LCP paint
     let idleId;
     if ('requestIdleCallback' in window) {
-      idleId = window.requestIdleCallback(() => setMounted(true), { timeout: 250 });
+      idleId = window.requestIdleCallback(() => setMounted(true), { timeout: 600 });
       return () => window.cancelIdleCallback(idleId);
     }
-    const timer = setTimeout(() => setMounted(true), 80);
+    const timer = setTimeout(() => setMounted(true), 200);
     return () => clearTimeout(timer);
   }, []);
 

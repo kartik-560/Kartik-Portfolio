@@ -5,7 +5,7 @@ import * as THREE from 'three';
  * using an offscreen HTML5 canvas. Callers should dispose() all returned textures on unmount.
  */
 export function createWoodFloorTextures({ repeatX = 5, repeatY = 5 } = {}) {
-  const size = 1024;
+  const size = 512;
 
   const colorCanvas = document.createElement('canvas');
   colorCanvas.width = size;
@@ -95,7 +95,7 @@ export function createWoodFloorTextures({ repeatX = 5, repeatY = 5 } = {}) {
     tex.wrapS = THREE.RepeatWrapping;
     tex.wrapT = THREE.RepeatWrapping;
     tex.repeat.set(repeatX, repeatY);
-    tex.anisotropy = 8;
+    tex.anisotropy = 4;
     if (isSRGB) {
       tex.colorSpace = THREE.SRGBColorSpace;
     }
