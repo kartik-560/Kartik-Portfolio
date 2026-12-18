@@ -10,7 +10,7 @@ const CATEGORIES = ['All', 'Website', 'Dashboards', 'Frontend'];
 export default function Projects() {
   const [activeFilter, setActiveFilter] = useState('All');
   const [activeIndex, setActiveIndex] = useState(0);
-  const [radius, setRadius] = useState(430);
+  const [layout, setLayout] = useState({ cardWidth: 320, radius: 450 });
 
   const ringRef = useRef(null);
   const rotationRef = useRef(0);
@@ -31,23 +31,43 @@ export default function Projects() {
 
   const count = filteredProjects.length;
   const stepAngle = count > 0 ? 360 / count : 360;
+  const { cardWidth, radius } = layout;
 
-  // Responsive cylinder radius
+  // Compute exact polygon-chord radius so adjacent cards never intersect on any screen size
   useEffect(() => {
-    const updateRadius = () => {
+    const updateLayout = () => {
       const w = window.innerWidth;
-      if (w < 640) {
-        setRadius(220);
+      let cw = 320;
+      let gap = 44;
+      let minR = 440;
+
+      if (w < 480) {
+        cw = 205;
+        gap = 18;
+        minR = 230;
+      } else if (w < 640) {
+        cw = 235;
+        gap = 22;
+        minR = 265;
       } else if (w < 1024) {
-        setRadius(340);
-      } else {
-        setRadius(450);
+        cw = 280;
+        gap = 28;
+        minR = 330;
       }
+
+      const chordRadius =
+        count > 2 ? (cw + gap) / (2 * Math.tan(Math.PI / count)) : minR * 0.65;
+
+      setLayout({
+        cardWidth: cw,
+        radius: Math.max(minR, Math.ceil(chordRadius)),
+      });
     };
-    updateRadius();
-    window.addEventListener('resize', updateRadius);
-    return () => window.removeEventListener('resize', updateRadius);
-  }, []);
+
+    updateLayout();
+    window.addEventListener('resize', updateLayout);
+    return () => window.removeEventListener('resize', updateLayout);
+  }, [count]);
 
   const applyTransform = useCallback(
     (deg) => {
@@ -155,18 +175,18 @@ export default function Projects() {
     <section
       id="projects"
       aria-labelledby="projects-heading"
-      className="relative py-24 md:py-32 bg-[#FAF6F0] text-[#1C1917] border-t border-[#E2DAD0] overflow-hidden"
+      className="relative py-16 sm:py-24 md:py-32 bg-[#FAF6F0] text-[#1C1917] border-t border-[#E2DAD0] overflow-hidden"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-8">
         {/* Editorial Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-12">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 md:gap-8 mb-8 sm:mb-12">
           <div>
-            <div className="inline-block -rotate-1 bg-[#22408C] text-white font-mono text-[11px] font-semibold tracking-[0.18em] px-3 py-1 mb-4 uppercase">
+            <div className="inline-block -rotate-1 bg-[#22408C] text-white font-mono text-[11px] font-semibold tracking-[0.18em] px-3 py-1 mb-3 sm:mb-4 uppercase">
               SELECTED_WORK // 03
             </div>
             <h2
               id="projects-heading"
-              className="font-display text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight text-[#1C1917]"
+              className="font-display text-3xl sm:text-5xl md:text-6xl font-extrabold tracking-tight text-[#1C1917]"
             >
               Featured Projects
             </h2>
@@ -181,7 +201,7 @@ export default function Projects() {
                   key={category}
                   type="button"
                   onClick={() => handleFilterChange(category)}
-                  className={`px-4 py-2 rounded-full font-mono text-xs font-semibold tracking-wider transition-all duration-200 border ${
+                  className={`px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-full font-mono text-[11px] sm:text-xs font-semibold tracking-wider transition-all duration-200 border ${
                     isActive
                       ? 'bg-[#1C1917] text-[#FAF6F0] border-[#1C1917]'
                       : 'bg-white text-[#57534E] border-[#DFD6C9] hover:border-[#1C1917] hover:text-[#1C1917]'
@@ -212,14 +232,18 @@ export default function Projects() {
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerUp}
           onPointerCancel={handlePointerUp}
-          className="relative w-full h-[460px] sm:h-[490px] flex items-center justify-center select-none cursor-grab active:cursor-grabbing focus:outline-none"
-          style={{ perspective: '1600px' }}
+          className="relative w-full h-[410px] sm:h-[460px] md:h-[490px] flex items-center justify-center select-none cursor-grab active:cursor-grabbing focus:outline-none"
+          style={{
+            perspective: radius < 260 ? '1100px' : '1600px',
+            touchAction: 'pan-y',
+          }}
         >
           {/* 3D Rotating Cylinder Ring */}
           <div
             ref={ringRef}
-            className="relative w-[265px] sm:w-[320px] h-[405px] sm:h-[430px] will-change-transform"
+            className="relative h-[375px] sm:h-[415px] lg:h-[430px] will-change-transform"
             style={{
+              width: `${cardWidth}px`,
               transformStyle: 'preserve-3d',
               transform: `translateZ(-${radius}px) rotateY(0deg)`,
             }}
@@ -241,7 +265,7 @@ export default function Projects() {
                       goToIndex(index);
                     }
                   }}
-                  className={`absolute inset-0 bg-white/95 rounded-2xl overflow-hidden flex flex-col border transition-opacity duration-300 ${
+                  className={`absolute inset-0 bg-white rounded-2xl overflow-hidden flex flex-col border transition-opacity duration-300 ${
                     isFront
                       ? 'border-[#1C1917] shadow-[0_24px_60px_rgba(28,25,23,0.16)]'
                       : 'border-[#E2DAD0] shadow-md cursor-pointer hover:border-[#78716C]'
@@ -269,22 +293,22 @@ export default function Projects() {
                   </div>
 
                   {/* Card Body */}
-                  <div className="p-5 flex flex-col flex-grow">
-                    <div className="flex items-start justify-between gap-2 mb-2">
-                      <h3 className="font-display text-lg sm:text-xl font-bold text-[#1C1917] tracking-tight">
+                  <div className="p-4 sm:p-5 flex flex-col flex-grow">
+                    <div className="flex items-start justify-between gap-2 mb-1.5 sm:mb-2">
+                      <h3 className="font-display text-base sm:text-xl font-bold text-[#1C1917] tracking-tight">
                         {project.title}
                       </h3>
-                      <span className="font-mono text-xs text-[#78716C] shrink-0">
+                      <span className="font-mono text-[11px] sm:text-xs text-[#78716C] shrink-0">
                         0{project.id}
                       </span>
                     </div>
 
-                    <p className="text-xs sm:text-sm text-[#57534E] leading-relaxed mb-4 flex-grow line-clamp-3">
+                    <p className="text-xs sm:text-sm text-[#57534E] leading-relaxed mb-3 sm:mb-4 flex-grow line-clamp-3">
                       {project.description}
                     </p>
 
                     {/* Tech Tags */}
-                    <div className="flex flex-wrap gap-1.5 mb-4">
+                    <div className="flex flex-wrap gap-1 sm:gap-1.5 mb-3 sm:mb-4">
                       {project.technologies.map((tech) => (
                         <span
                           key={tech}
@@ -319,15 +343,15 @@ export default function Projects() {
         </div>
 
         {/* Carousel Controls & Active Indicator */}
-        <div className="mt-8 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-[#E2DAD0] pt-6">
-          <div className="flex items-center gap-3 font-mono text-xs text-[#57534E]">
+        <div className="mt-6 sm:mt-8 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-[#E2DAD0] pt-5 sm:pt-6">
+          <div className="flex items-center gap-2 sm:gap-3 font-mono text-xs text-[#57534E]">
             <span className="text-[#1C1917] font-bold">
               {String(activeIndex + 1).padStart(2, '0')}
             </span>
             <span>/</span>
             <span>{String(count).padStart(2, '0')}</span>
-            <span className="hidden sm:inline text-[#A89F91]">•</span>
-            <span className="hidden sm:inline truncate max-w-[240px]">
+            <span className="text-[#A89F91]">•</span>
+            <span className="truncate max-w-[190px] sm:max-w-[240px]">
               {activeProject?.title}
             </span>
           </div>
